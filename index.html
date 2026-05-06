@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PayrollIQ — Payroll Query Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">₹</span>
+          <span class="logo-text">PayrollIQ</span>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">&#9776;</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="employees">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">Employees</span>
+        </button>
+        <button class="nav-item" data-tab="payslip">
+          <span class="nav-icon">◧</span>
+          <span class="nav-label">Payslip Generator</span>
+        </button>
+        <button class="nav-item" data-tab="assistant">
+          <span class="nav-icon">◬</span>
+          <span class="nav-label">AI Assistant</span>
+        </button>
+        <button class="nav-item" data-tab="reports">
+          <span class="nav-icon">◫</span>
+          <span class="nav-label">Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">HR</div>
+          <div class="user-info">
+            <span class="user-name">HR Manager</span>
+            <span class="user-role">Admin</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Dashboard Tab -->
+      <section class="tab-content active" id="tab-dashboard">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Payroll Dashboard</h1>
+            <p class="page-sub">Overview for April 2025</p>
+          </div>
+          <button class="btn-primary" onclick="switchTab('payslip')">+ Run Payroll</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Employees</span>
+            <span class="stat-value" id="statEmpCount">8</span>
+            <span class="stat-change up">Active</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Monthly Gross Payroll</span>
+            <span class="stat-value" id="statGross">₹0</span>
+            <span class="stat-change up">▲ This Month</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total Deductions</span>
+            <span class="stat-value" id="statDeductions">₹0</span>
+            <span class="stat-change neutral">PF + TDS + ESI</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Net Payout</span>
+            <span class="stat-value" id="statNet">₹0</span>
+            <span class="stat-change up">▲ Net Amount</span>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Department Breakdown</span>
+            </div>
+            <div class="dept-bars" id="deptBars"></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Top Earners</span>
+            </div>
+            <div class="top-earners" id="topEarners"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <span class="card-title">Recent Payroll Activity</span>
+            <span class="badge">April 2025</span>
+          </div>
+          <table class="data-table" id="dashTable"></table>
+        </div>
+      </section>
+
+      <!-- Employees Tab -->
+      <section class="tab-content" id="tab-employees">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Employees</h1>
+            <p class="page-sub">Manage your team payroll data</p>
+          </div>
+          <button class="btn-primary" onclick="openAddEmployee()">+ Add Employee</button>
+        </div>
+
+        <div class="search-bar-wrap">
+          <input type="text" class="search-input" id="empSearch" placeholder="Search employees..." oninput="filterEmployees()" />
+          <select class="filter-select" id="deptFilter" onchange="filterEmployees()">
+            <option value="">All Departments</option>
+            <option value="Engineering">Engineering</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Sales">Sales</option>
+            <option value="Marketing">Marketing</option>
+          </select>
+        </div>
+
+        <div class="card">
+          <table class="data-table" id="empTable">
+            <thead>
+              <tr>
+                <th>Employee</th><th>Department</th><th>Role</th>
+                <th>Basic Salary</th><th>HRA</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Add/Edit Modal -->
+        <div class="modal-overlay" id="empModal">
+          <div class="modal">
+            <div class="modal-header">
+              <span id="modalTitle">Add Employee</span>
+              <button class="modal-close" onclick="closeModal('empModal')">✕</button>
+            </div>
+            <div class="modal-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" id="empName" placeholder="e.g. Priya Sharma" />
+                </div>
+                <div class="form-group">
+                  <label>Employee ID</label>
+                  <input type="text" id="empId" placeholder="e.g. EMP009" />
+                </div>
+                <div class="form-group">
+                  <label>Department</label>
+                  <select id="empDept">
+                    <option>Engineering</option><option>HR</option>
+                    <option>Finance</option><option>Sales</option><option>Marketing</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Role</label>
+                  <input type="text" id="empRole" placeholder="e.g. Senior Developer" />
+                </div>
+                <div class="form-group">
+                  <label>Basic Salary (₹)</label>
+                  <input type="number" id="empBasic" placeholder="50000" />
+                </div>
+                <div class="form-group">
+                  <label>HRA (₹)</label>
+                  <input type="number" id="empHRA" placeholder="20000" />
+                </div>
+                <div class="form-group">
+                  <label>Special Allowance (₹)</label>
+                  <input type="number" id="empSA" placeholder="10000" />
+                </div>
+                <div class="form-group">
+                  <label>PF Enrolled</label>
+                  <select id="empPF">
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Status</label>
+                  <select id="empStatus">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Pan Number</label>
+                  <input type="text" id="empPAN" placeholder="ABCDE1234F" />
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn-secondary" onclick="closeModal('empModal')">Cancel</button>
+              <button class="btn-primary" onclick="saveEmployee()">Save Employee</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payslip Generator Tab -->
+      <section class="tab-content" id="tab-payslip">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Payslip Generator</h1>
+            <p class="page-sub">Calculate and generate employee payslips</p>
+          </div>
+        </div>
+
+        <div class="payslip-layout">
+          <div class="card payslip-form-card">
+            <div class="card-header"><span class="card-title">Select Employee & Period</span></div>
+            <div class="form-group">
+              <label>Employee</label>
+              <select id="psEmployee" onchange="loadPayslipEmployee()">
+                <option value="">-- Select Employee --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Month</label>
+              <select id="psMonth">
+                <option value="01">January</option><option value="02">February</option>
+                <option value="03">March</option><option value="04" selected>April</option>
+                <option value="05">May</option><option value="06">June</option>
+                <option value="07">July</option><option value="08">August</option>
+                <option value="09">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12">December</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Year</label>
+              <input type="number" id="psYear" value="2025" min="2020" max="2030" />
+            </div>
+            <div class="form-group">
+              <label>Working Days (of 26)</label>
+              <input type="number" id="psWorkDays" value="26" min="0" max="26" />
+            </div>
+            <div class="form-group">
+              <label>LOP Days (Loss of Pay)</label>
+              <input type="number" id="psLOP" value="0" min="0" max="26" />
+            </div>
+            <div class="form-group">
+              <label>Bonus (₹)</label>
+              <input type="number" id="psBonus" value="0" min="0" />
+            </div>
+            <button class="btn-primary" style="width:100%;margin-top:.5rem" onclick="generatePayslip()">Generate Payslip</button>
+          </div>
+
+          <div class="payslip-preview" id="payslipPreview">
+            <div class="payslip-placeholder">
+              <span>◧</span>
+              <p>Select an employee and click "Generate Payslip"</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Assistant Tab -->
+      <section class="tab-content" id="tab-assistant">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">AI Payroll Assistant</h1>
+            <p class="page-sub">Ask anything about payroll, taxes, and compliance</p>
+          </div>
+        </div>
+
+        <div class="assistant-layout">
+          <div class="chat-area" id="chatArea">
+            <div class="chat-welcome">
+              <div class="welcome-icon">◬</div>
+              <h2>Hello! I'm PayrollIQ Assistant</h2>
+              <p>I can answer questions about payroll calculations, tax deductions, PF/ESI compliance, salary structures, and more.</p>
+              <div class="quick-queries">
+                <button class="quick-btn" onclick="sendQuickQuery('How is TDS calculated on salary?')">How is TDS calculated?</button>
+                <button class="quick-btn" onclick="sendQuickQuery('What is the PF contribution rate in India?')">PF contribution rate?</button>
+                <button class="quick-btn" onclick="sendQuickQuery('Explain the difference between CTC and take-home salary')">CTC vs take-home?</button>
+                <button class="quick-btn" onclick="sendQuickQuery('What are the components of a salary slip?')">Salary slip components?</button>
+                <button class="quick-btn" onclick="sendQuickQuery('How to calculate HRA exemption?')">HRA exemption?</button>
+                <button class="quick-btn" onclick="sendQuickQuery('What is ESI and who is eligible?')">What is ESI?</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-bar">
+            <div class="chat-input-wrap">
+              <textarea
+                id="chatInput"
+                class="chat-input"
+                placeholder="Ask about payroll, taxes, compliance..."
+                rows="1"
+                onkeydown="handleChatKey(event)"
+                oninput="autoGrow(this)"
+              ></textarea>
+              <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                <span>↑</span>
+              </button>
+            </div>
+            <p class="chat-note">AI responses are for guidance only. Consult a CA for legal advice.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reports Tab -->
+      <section class="tab-content" id="tab-reports">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Reports</h1>
+            <p class="page-sub">Payroll analytics and summaries</p>
+          </div>
+          <button class="btn-secondary" onclick="downloadReport()">↓ Export CSV</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Avg. Basic Salary</span>
+            <span class="stat-value" id="rAvgBasic">₹0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total PF (Employer)</span>
+            <span class="stat-value" id="rTotalPF">₹0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Total ESI (Employer)</span>
+            <span class="stat-value" id="rTotalESI">₹0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Compliance Cost</span>
+            <span class="stat-value" id="rCompliance">₹0</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem">
+          <div class="card-header"><span class="card-title">Payroll Summary Report</span></div>
+          <table class="data-table" id="reportTable">
+            <thead>
+              <tr>
+                <th>Employee</th><th>Dept.</th><th>Gross</th>
+                <th>PF (Emp.)</th><th>ESI (Emp.)</th><th>TDS</th><th>Net Pay</th>
+              </tr>
+            </thead>
+            <tbody id="reportBody"></tbody>
+          </table>
+        </div>
+
+        <div class="dash-grid" style="margin-top:1.5rem">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Salary Distribution</span></div>
+            <div class="dist-chart" id="distChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Deduction Breakdown</span></div>
+            <div class="deduction-chart" id="deductionChart"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="payroll.js"></script>
+  <script src="ui.js"></script>
+  <script src="assistant.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
